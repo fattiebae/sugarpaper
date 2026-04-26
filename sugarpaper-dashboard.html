@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SugarPaper Co. — Business Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --blue: #3B8BEB;
+  --blue-light: #EBF3FF;
+  --blue-mid: #6AAAF5;
+  --orange: #FF7A2F;
+  --orange-light: #FFF0E8;
+  --orange-mid: #FFB085;
+  --green: #4CC98A;
+  --green-light: #E8FBF1;
+  --green-mid: #8EEAB8;
+  --black: #1A1F2E;
+  --gray: #6B7280;
+  --gray-light: #F4F6FA;
+  --white: #FFFFFF;
+  --border: #E8EBF4;
+  --shadow: 0 4px 24px rgba(59,139,235,0.10);
+  --shadow-card: 0 2px 16px rgba(26,31,46,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-head: 'Poppins', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); background: var(--gray-light); color: var(--black); min-height: 100vh; overflow-x: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 230px;
+  background: var(--white); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; z-index: 100;
+  box-shadow: 4px 0 24px rgba(59,139,235,0.07);
+  transition: transform 0.3s ease;
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--orange) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: white; flex-shrink: 0;
+}
+.logo-text .brand { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--black); line-height: 1.1; }
+.logo-text .sub { font-size: 11px; color: var(--gray); letter-spacing: 0.5px; }
+.nav-section { padding: 14px 16px 6px; font-size: 10px; font-weight: 700; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 20px; margin: 2px 10px; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 14px; font-weight: 600; color: var(--gray);
+  transition: all 0.2s ease; user-select: none;
+}
+.nav-item:hover { background: var(--gray-light); color: var(--black); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); }
+.nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+.nav-item .badge {
+  margin-left: auto; background: var(--orange); color: white;
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+}
+.sidebar-footer {
+  margin-top: auto; padding: 20px 24px;
+  border-top: 1px solid var(--border);
+}
+.user-card { display: flex; align-items: center; gap: 10px; }
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 14px;
+}
+.user-name { font-size: 13px; font-weight: 700; color: var(--black); }
+.user-role { font-size: 11px; color: var(--gray); }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 230px;
+  min-height: 100vh;
+  transition: margin 0.3s ease;
+}
+.topbar {
+  background: var(--white); padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.menu-btn {
+  display: none; width: 38px; height: 38px; border-radius: 10px;
+  background: var(--gray-light); border: none; cursor: pointer;
+  font-size: 18px; align-items: center; justify-content: center;
+  color: var(--black);
+}
+.page-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--black); }
+.page-sub { font-size: 12px; color: var(--gray); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-date {
+  background: var(--blue-light); color: var(--blue); font-size: 12px; font-weight: 700;
+  padding: 7px 14px; border-radius: 20px;
+}
+.notif-btn {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--orange-light); border: none; cursor: pointer;
+  font-size: 17px; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--orange); border: 2px solid white;
+}
+
+.content { padding: 28px; }
+
+/* ── SECTIONS ── */
+.section { display: none; animation: fadeUp 0.4s ease; }
+.section.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SUMMARY CARDS ── */
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px; margin-bottom: 28px;
+}
+.summary-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 22px 20px; box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: 12px;
+  border: 1px solid var(--border);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeUp 0.5s ease both;
+}
+.summary-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.summary-card:nth-child(1) { animation-delay: 0.05s; }
+.summary-card:nth-child(2) { animation-delay: 0.10s; }
+.summary-card:nth-child(3) { animation-delay: 0.15s; }
+.summary-card:nth-child(4) { animation-delay: 0.20s; }
+.summary-card:nth-child(5) { animation-delay: 0.25s; }
+.card-header { display: flex; align-items: center; justify-content: space-between; }
+.card-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.card-icon.blue { background: var(--blue-light); }
+.card-icon.orange { background: var(--orange-light); }
+.card-icon.green { background: var(--green-light); }
+.card-trend {
+  font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+.trend-up { background: var(--green-light); color: #1a7a50; }
+.trend-dn { background: #FFECEC; color: #CC3333; }
+.card-value { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: var(--black); line-height: 1; }
+.card-label { font-size: 13px; color: var(--gray); font-weight: 600; }
+.card-sub { font-size: 12px; color: var(--gray); }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.section-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--black); }
+.section-title span { color: var(--blue); }
+.pill-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; transition: all 0.2s ease;
+  background: var(--gray-light); color: var(--gray);
+}
+.pill.active { background: var(--blue); color: white; }
+.pill:hover:not(.active) { background: var(--blue-light); color: var(--blue); }
+
+/* ── CHART CARDS ── */
+.chart-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow-card); border: 1px solid var(--border);
+  animation: fadeUp 0.5s ease both;
+}
+.chart-card-title { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 6px; }
+.chart-card-sub { font-size: 12px; color: var(--gray); margin-bottom: 18px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+
+/* ── INVENTORY ── */
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 28px; }
+.inv-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow-card); border: 1px solid var(--border);
+  animation: fadeUp 0.5s ease both;
+}
+.inv-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.inv-card-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.inv-card-title { font-size: 15px; font-weight: 700; color: var(--black); }
+.inv-card-count { font-size: 12px; color: var(--gray); }
+.inv-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.inv-item:last-child { border-bottom: none; }
+.inv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.inv-name { font-size: 13px; font-weight: 600; flex: 1; color: var(--black); }
+.inv-bar-wrap { width: 90px; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.inv-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.inv-qty { font-size: 12px; font-weight: 700; min-width: 48px; text-align: right; }
+.low-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: #FFECEC; color: #CC3333; }
+.ok-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: var(--green-light); color: #1a7a50; }
+
+/* ── ALERTS ── */
+.alert-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.alert-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 14px 18px; border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  animation: fadeUp 0.4s ease both;
+}
+.alert-item.warn { border-left: 4px solid var(--orange); }
+.alert-item.danger { border-left: 4px solid #E83A3A; }
+.alert-icon { font-size: 22px; flex-shrink: 0; }
+.alert-text .title { font-size: 13px; font-weight: 700; color: var(--black); }
+.alert-text .msg { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.alert-tag { margin-left: auto; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.tag-warn { background: var(--orange-light); color: var(--orange); }
+.tag-danger { background: #FFECEC; color: #CC3333; }
+
+/* ── PROFIT TRACKER ── */
+.profit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.profit-card {
+  border-radius: var(--radius-sm); padding: 18px 16px;
+  animation: fadeUp 0.5s ease both;
+}
+.profit-card.income { background: var(--green-light); border: 1px solid var(--green-mid); }
+.profit-card.expense { background: var(--orange-light); border: 1px solid var(--orange-mid); }
+.profit-card.net { background: var(--blue-light); border: 1px solid var(--blue-mid); }
+.profit-icon { font-size: 26px; margin-bottom: 8px; }
+.profit-label { font-size: 12px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+.profit-value { font-family: var(--font-head); font-size: 22px; font-weight: 700; margin-top: 4px; }
+.profit-card.income .profit-value { color: #1a7a50; }
+.profit-card.expense .profit-value { color: var(--orange); }
+.profit-card.net .profit-value { color: var(--blue); }
+
+/* ── EXPENSE TABLE ── */
+.exp-table { width: 100%; border-collapse: collapse; }
+.exp-table th { font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 10px 10px; text-align: left; }
+.exp-table td { padding: 11px 10px; border-top: 1px solid var(--border); font-size: 13px; }
+.exp-table tr:hover td { background: var(--gray-light); }
+.exp-cat { display: flex; align-items: center; gap: 8px; }
+.exp-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ── ORDERS ── */
+.orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.order-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow-card); border: 1px solid var(--border);
+  cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeUp 0.4s ease both;
+}
+.order-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.order-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.order-id { font-size: 12px; font-weight: 700; color: var(--gray); }
+.order-status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.status-done { background: var(--green-light); color: #1a7a50; }
+.status-pending { background: var(--orange-light); color: var(--orange); }
+.status-new { background: var(--blue-light); color: var(--blue); }
+.order-items { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 8px; }
+.order-meta { font-size: 12px; color: var(--gray); }
+.order-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.order-amount { font-size: 16px; font-weight: 800; color: var(--blue); font-family: var(--font-head); }
+.order-time { font-size: 11px; color: var(--gray); }
+
+/* ── BEST SELLERS ── */
+.bestseller-list { display: flex; flex-direction: column; gap: 10px; }
+.bs-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 14px 18px; border: 1px solid var(--border);
+  transition: transform 0.2s ease;
+  animation: fadeUp 0.4s ease both;
+}
+.bs-item:hover { transform: translateX(4px); }
+.bs-rank {
+  width: 32px; height: 32px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 15px; font-weight: 800; flex-shrink: 0;
+}
+.bs-rank.gold { background: #FFF3D0; color: #B8860B; }
+.bs-rank.silver { background: #F0F0F0; color: #666; }
+.bs-rank.bronze { background: #FFF0E8; color: #CC6633; }
+.bs-rank.other { background: var(--gray-light); color: var(--gray); }
+.bs-icon { font-size: 22px; }
+.bs-info { flex: 1; }
+.bs-name { font-size: 14px; font-weight: 700; color: var(--black); }
+.bs-cat { font-size: 12px; color: var(--gray); }
+.bs-bar-wrap { width: 100px; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.bs-bar { height: 100%; border-radius: 4px; }
+.bs-sales { text-align: right; }
+.bs-sales-num { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--black); }
+.bs-sales-label { font-size: 11px; color: var(--gray); }
+
+/* ── MOBILE OVERLAY ── */
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(26,31,46,0.45);
+  z-index: 99; backdrop-filter: blur(2px);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .main { margin-left: 0; }
+  .menu-btn { display: flex; }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+  .content { padding: 18px 14px; }
+  .topbar { padding: 14px 16px; }
+}
+@media (max-width: 500px) {
+  .cards-grid { grid-template-columns: 1fr 1fr; }
+  .card-value { font-size: 20px; }
+  .orders-grid { grid-template-columns: 1fr; }
+  .profit-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--gray-light); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🍭</div>
+      <div class="logo-text">
+        <div class="brand">SugarPaper Co.</div>
+        <div class="sub">Business Dashboard</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="navigate('home',this)"><span class="icon">🏠</span> Home</div>
+  <div class="nav-item" onclick="navigate('sales',this)"><span class="icon">📈</span> Sales Reports</div>
+  <div class="nav-item" onclick="navigate('inventory',this)"><span class="icon">📦</span> Inventory <span class="badge">4</span></div>
+
+  <div class="nav-section">Finance</div>
+  <div class="nav-item" onclick="navigate('profit',this)"><span class="icon">💰</span> Profit & Expenses</div>
+  <div class="nav-item" onclick="navigate('orders',this)"><span class="icon">🛒</span> Customer Orders</div>
+
+  <div class="nav-section">Insights</div>
+  <div class="nav-item" onclick="navigate('bestsellers',this)"><span class="icon">⭐</span> Best Sellers</div>
+  <div class="nav-item" onclick="navigate('trends',this)"><span class="icon">📊</span> Sales Trends</div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">SP</div>
+      <div>
+        <div class="user-name">Shop Owner</div>
+        <div class="user-role">SugarPaper Co.</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div>
+        <div class="page-title" id="pageTitle">Good morning! ☀️</div>
+        <div class="page-sub" id="pageSub">Here's what's happening at your shop today</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="todayDate"></div>
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════ HOME ═══════════ -->
+    <div class="section active" id="sec-home">
+      <div class="cards-grid">
+        <div class="summary-card">
+          <div class="card-header">
+            <div class="card-icon blue">💳</div>
+            <span class="card-trend trend-up">↑ 14%</span>
+          </div>
+          <div class="card-value">UGX 247,500</div>
+          <div class="card-label">Total Sales Today</div>
+          <div class="card-sub">38 transactions completed</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-header">
+            <div class="card-icon orange">🧊</div>
+            <span class="card-trend trend-up">↑ 8%</span>
+          </div>
+          <div class="card-value">84</div>
+          <div class="card-label">Ice Pops Sold</div>
+          <div class="card-sub">Mango & Strawberry top picks</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-header">
+            <div class="card-icon green">🧃</div>
+            <span class="card-trend trend-up">↑ 22%</span>
+          </div>
+          <div class="card-value">UGX 54,000</div>
+          <div class="card-label">Juice Sales</div>
+          <div class="card-sub">Fresh juice & smoothies · 36 cups</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-header">
+            <div class="card-icon blue">✏️</div>
+            <span class="card-trend trend-up">↑ 5%</span>
+          </div>
+          <div class="card-value">UGX 84,000</div>
+          <div class="card-label">Stationery Sales</div>
+          <div class="card-sub">Pens, notebooks, chalk, toner</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-header">
+            <div class="card-icon orange">🍬</div>
+            <span class="card-trend trend-dn">↓ Low</span>
+          </div>
+          <div class="card-value">42 packs</div>
+          <div class="card-label">Sweets Remaining</div>
+          <div class="card-sub">Restock recommended soon</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Today's <span>Sales Overview</span></div>
+      </div>
+      <div class="two-col" style="margin-bottom:28px;">
+        <div class="chart-card">
+          <div class="chart-card-title">Revenue by Category</div>
+          <div class="chart-card-sub">Today — UGX 247,500 total</div>
+          <div style="position:relative;height:220px;">
+            <canvas id="homeDonut" role="img" aria-label="Doughnut chart: stationery 34%, beverages 22%, printing 16%, confections 12%, gifts 8%, other 8%">Revenue breakdown by category.</canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);"><span style="width:10px;height:10px;border-radius:3px;background:#3B8BEB;display:inline-block;"></span>Stationery 34%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);"><span style="width:10px;height:10px;border-radius:3px;background:#FF7A2F;display:inline-block;"></span>Beverages 22%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);"><span style="width:10px;height:10px;border-radius:3px;background:#4CC98A;display:inline-block;"></span>Printing 16%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);"><span style="width:10px;height:10px;border-radius:3px;background:#F7C948;display:inline-block;"></span>Sweets 12%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);"><span style="width:10px;height:10px;border-radius:3px;background:#A78BFA;display:inline-block;"></span>Gifts 8%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray);"><span style="width:10px;height:10px;border-radius:3px;background:#94A3B8;display:inline-block;"></span>Other 8%</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">Hourly Sales Activity</div>
+          <div class="chart-card-sub">Today — busiest hours at your shop</div>
+          <div style="position:relative;height:260px;">
+            <canvas id="homeHourly" role="img" aria-label="Line chart showing hourly sales from 7am to 6pm">Hourly sales activity.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick stats row -->
+      <div class="section-header"><div class="section-title">Quick <span>Stats</span></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px;">
+        <div style="background:var(--white);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);text-align:center;animation:fadeUp 0.5s ease both;">
+          <div style="font-size:28px;margin-bottom:6px;">🖨️</div>
+          <div style="font-size:18px;font-weight:800;font-family:var(--font-head);color:var(--green);">UGX 39K</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px;">Printing Today</div>
+        </div>
+        <div style="background:var(--white);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);text-align:center;animation:fadeUp 0.5s ease 0.1s both;">
+          <div style="font-size:28px;margin-bottom:6px;">💧</div>
+          <div style="font-size:18px;font-weight:800;font-family:var(--font-head);color:var(--blue);">48 bottles</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px;">Water Remaining</div>
+        </div>
+        <div style="background:var(--white);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);text-align:center;animation:fadeUp 0.5s ease 0.2s both;">
+          <div style="font-size:28px;margin-bottom:6px;">🎁</div>
+          <div style="font-size:18px;font-weight:800;font-family:var(--font-head);color:var(--orange);">UGX 22K</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px;">Gift Bags Today</div>
+        </div>
+        <div style="background:var(--white);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);text-align:center;animation:fadeUp 0.5s ease 0.3s both;">
+          <div style="font-size:28px;margin-bottom:6px;">🩴</div>
+          <div style="font-size:18px;font-weight:800;font-family:var(--font-head);color:var(--gray);">18 pairs</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px;">Slippers In Stock</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SALES REPORTS ═══════════ -->
+    <div class="section" id="sec-sales">
+      <div class="section-header">
+        <div class="section-title">Sales <span>Reports</span></div>
+        <div class="pill-tabs">
+          <div class="pill active" onclick="switchPeriod('daily',this)">Daily</div>
+          <div class="pill" onclick="switchPeriod('weekly',this)">Weekly</div>
+          <div class="pill" onclick="switchPeriod('monthly',this)">Monthly</div>
+        </div>
+      </div>
+
+      <div class="cards-grid" style="margin-bottom:22px;">
+        <div class="summary-card"><div class="card-header"><div class="card-icon blue">💰</div><span class="card-trend trend-up" id="sr-trend1">↑ 14%</span></div><div class="card-value" id="sr-val1">UGX 247K</div><div class="card-label" id="sr-lab1">Revenue</div><div class="card-sub" id="sr-sub1">vs UGX 217K yesterday</div></div>
+        <div class="summary-card"><div class="card-header"><div class="card-icon orange">🛒</div><span class="card-trend trend-up" id="sr-trend2">↑ 5</span></div><div class="card-value" id="sr-val2">38</div><div class="card-label" id="sr-lab2">Orders</div><div class="card-sub" id="sr-sub2">avg 33/day this week</div></div>
+        <div class="summary-card"><div class="card-header"><div class="card-icon green">📦</div><span class="card-trend trend-up" id="sr-trend3">↑ 3%</span></div><div class="card-value" id="sr-val3">142</div><div class="card-label" id="sr-lab3">Items Sold</div><div class="card-sub" id="sr-sub3">across all categories</div></div>
+        <div class="summary-card"><div class="card-header"><div class="card-icon blue">🎯</div><span class="card-trend trend-up" id="sr-trend4">↑ 8%</span></div><div class="card-value" id="sr-val4">UGX 6,513</div><div class="card-label" id="sr-lab4">Avg Sale Value</div><div class="card-sub" id="sr-sub4">per transaction</div></div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom:22px;">
+        <div class="chart-card-title">Sales Bar Chart</div>
+        <div class="chart-card-sub" id="salesChartSub">Revenue per day this week (UGX thousands)</div>
+        <div style="position:relative;height:280px;">
+          <canvas id="salesBarChart" role="img" aria-label="Bar chart of sales by period">Sales data chart.</canvas>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-card-title">📋 Top Categories</div>
+          <div class="chart-card-sub">Revenue breakdown this period</div>
+          <div style="position:relative;height:220px;">
+            <canvas id="salesCatChart" role="img" aria-label="Horizontal bar chart of revenue by category">Category breakdown.</canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">🕐 Best Sales Hours</div>
+          <div class="chart-card-sub">When your customers visit most</div>
+          <div style="position:relative;height:220px;">
+            <canvas id="salesHourChart" role="img" aria-label="Radar chart showing sales by hour of day">Peak hours chart.</canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ INVENTORY ═══════════ -->
+    <div class="section" id="sec-inventory">
+      <div class="section-header">
+        <div class="section-title">Inventory <span>Management</span></div>
+      </div>
+
+      <div class="section-header" style="margin-bottom:12px;"><div style="font-size:14px;font-weight:700;color:#CC3333;">⚠️ Stock Alerts (4 items)</div></div>
+      <div class="alert-list">
+        <div class="alert-item danger"><div class="alert-icon">🖨️</div><div class="alert-text"><div class="title">Toner Cartridges — critically low</div><div class="msg">Only 2 cartridges left — printing may stop soon</div></div><span class="alert-tag tag-danger">Critical</span></div>
+        <div class="alert-item warn"><div class="alert-icon">🧊</div><div class="alert-text"><div class="title">Ice Pops — running low</div><div class="msg">12 ice pops remaining, below minimum of 20</div></div><span class="alert-tag tag-warn">Low</span></div>
+        <div class="alert-item warn"><div class="alert-icon">🥤</div><div class="alert-text"><div class="title">Smoothie Sachets — running low</div><div class="msg">Only 6 sachets left — restock before tomorrow</div></div><span class="alert-tag tag-warn">Low</span></div>
+        <div class="alert-item warn"><div class="alert-icon">🎁</div><div class="alert-text"><div class="title">Gift Bags — low supply</div><div class="msg">9 bags remaining across all sizes</div></div><span class="alert-tag tag-warn">Low</span></div>
+      </div>
+
+      <div class="inv-grid">
+        <!-- Sweets -->
+        <div class="inv-card" style="animation-delay:0.05s;">
+          <div class="inv-card-header">
+            <div class="inv-card-icon orange" style="background:var(--orange-light);">🍬</div>
+            <div><div class="inv-card-title">Sweets & Confections</div><div class="inv-card-count">5 varieties tracked</div></div>
+          </div>
+          <div class="inv-item"><div class="inv-dot" style="background:#FF7A2F;"></div><div class="inv-name">Mixed Sweets Packs</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:56%;background:#FF7A2F;"></div></div><div class="inv-qty" style="color:var(--orange);">42 packs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#F7C948;"></div><div class="inv-name">Lollipops</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:70%;background:#F7C948;"></div></div><div class="inv-qty">68 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#E85D8A;"></div><div class="inv-name">Bubblegum</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:45%;background:#E85D8A;"></div></div><div class="inv-qty">90 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#A78BFA;"></div><div class="inv-name">Chocolate Bars</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:30%;background:#A78BFA;"></div></div><div class="inv-qty">24 bars</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#34D399;"></div><div class="inv-name">Sour Worms</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:80%;background:#34D399;"></div></div><div class="inv-qty">160 pcs</div></div>
+        </div>
+
+        <!-- Ice Pops -->
+        <div class="inv-card" style="animation-delay:0.1s;">
+          <div class="inv-card-header">
+            <div class="inv-card-icon" style="background:#E0F4FF;">🧊</div>
+            <div><div class="inv-card-title">Ice Pop Flavors</div><div class="inv-card-count">6 flavors in stock</div></div>
+          </div>
+          <div class="inv-item"><div class="inv-dot" style="background:#F59E0B;"></div><div class="inv-name">Mango</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:15%;background:#F59E0B;"></div></div><div class="inv-qty" style="color:#CC3333;">3 <span class="low-badge">Low</span></div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#EF4444;"></div><div class="inv-name">Strawberry</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:20%;background:#EF4444;"></div></div><div class="inv-qty" style="color:#CC3333;">4 <span class="low-badge">Low</span></div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#8B5CF6;"></div><div class="inv-name">Grape</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:25%;background:#8B5CF6;"></div></div><div class="inv-qty">5 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#3B8BEB;"></div><div class="inv-name">Blueberry</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:0%;background:#3B8BEB;"></div></div><div class="inv-qty" style="color:#CC3333;">0 <span class="low-badge">Out</span></div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#4CC98A;"></div><div class="inv-name">Passion Fruit</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:35%;background:#4CC98A;"></div></div><div class="inv-qty">7 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#F97316;"></div><div class="inv-name">Orange</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:30%;background:#F97316;"></div></div><div class="inv-qty">6 pcs</div></div>
+        </div>
+
+        <!-- Juice Ingredients -->
+        <div class="inv-card" style="animation-delay:0.15s;">
+          <div class="inv-card-header">
+            <div class="inv-card-icon" style="background:var(--green-light);">🧃</div>
+            <div><div class="inv-card-title">Juice Ingredients</div><div class="inv-card-count">7 ingredients tracked</div></div>
+          </div>
+          <div class="inv-item"><div class="inv-dot" style="background:#F59E0B;"></div><div class="inv-name">Mango Pulp</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:60%;background:#F59E0B;"></div></div><div class="inv-qty">6 kg</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#F97316;"></div><div class="inv-name">Fresh Oranges</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:75%;background:#F97316;"></div></div><div class="inv-qty">30 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#4CC98A;"></div><div class="inv-name">Passion Fruit</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:40%;background:#4CC98A;"></div></div><div class="inv-qty">12 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#EF4444;"></div><div class="inv-name">Strawberries</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:55%;background:#EF4444;"></div></div><div class="inv-qty">2 kg</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#FCD34D;"></div><div class="inv-name">Sugar (kg)</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:80%;background:#FCD34D;"></div></div><div class="inv-qty">8 kg</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#6B7280;"></div><div class="inv-name">Smoothie Sachets</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:12%;background:#6B7280;"></div></div><div class="inv-qty" style="color:#CC3333;">6 <span class="low-badge">Low</span></div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#3B8BEB;"></div><div class="inv-name">Bottled Water</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:80%;background:#3B8BEB;"></div></div><div class="inv-qty">48 btls</div></div>
+        </div>
+
+        <!-- Stationery -->
+        <div class="inv-card" style="animation-delay:0.2s;">
+          <div class="inv-card-header">
+            <div class="inv-card-icon blue" style="background:var(--blue-light);">✏️</div>
+            <div><div class="inv-card-title">Stationery & Printing</div><div class="inv-card-count">8 items tracked</div></div>
+          </div>
+          <div class="inv-item"><div class="inv-dot" style="background:#3B8BEB;"></div><div class="inv-name">Notebooks A4</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:72%;background:#3B8BEB;"></div></div><div class="inv-qty">72 pcs</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#6AAAF5;"></div><div class="inv-name">Pens (box)</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:65%;background:#6AAAF5;"></div></div><div class="inv-qty">13 boxes</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#F7C948;"></div><div class="inv-name">Chalk Boxes</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:55%;background:#F7C948;"></div></div><div class="inv-qty">22 boxes</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#EF4444;"></div><div class="inv-name">Toner Cartridges</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:5%;background:#EF4444;"></div></div><div class="inv-qty" style="color:#CC3333;">2 <span class="low-badge">Critical</span></div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#4CC98A;"></div><div class="inv-name">Printing Paper (rm)</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:60%;background:#4CC98A;"></div></div><div class="inv-qty">6 reams</div></div>
+          <div class="inv-item"><div class="inv-dot" style="background:#A78BFA;"></div><div class="inv-name">Pencils (box)</div><div class="inv-bar-wrap"><div class="inv-bar" style="width:85%;background:#A78BFA;"></div></div><div class="inv-qty">17 boxes</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ PROFIT & EXPENSES ═══════════ -->
+    <div class="section" id="sec-profit">
+      <div class="section-header"><div class="section-title">Profit & <span>Expenses</span></div></div>
+
+      <div class="profit-grid">
+        <div class="profit-card income"><div class="profit-icon">💚</div><div class="profit-label">Total Income</div><div class="profit-value">UGX 5,840,000</div><div style="font-size:12px;color:#1a7a50;margin-top:4px;">This month (April)</div></div>
+        <div class="profit-card expense"><div class="profit-icon">🧾</div><div class="profit-label">Total Expenses</div><div class="profit-value">UGX 2,120,000</div><div style="font-size:12px;color:var(--orange);margin-top:4px;">This month (April)</div></div>
+        <div class="profit-card net"><div class="profit-icon">🏦</div><div class="profit-label">Net Profit</div><div class="profit-value">UGX 3,720,000</div><div style="font-size:12px;color:var(--blue);margin-top:4px;">Margin: 63.7%</div></div>
+        <div class="profit-card" style="background:var(--gray-light);border:1px solid var(--border);animation:fadeUp 0.5s ease 0.3s both;"><div class="profit-icon">📅</div><div class="profit-label" style="font-size:12px;font-weight:700;color:var(--gray);">Best Day</div><div class="profit-value" style="color:var(--black);font-size:18px;">April 19</div><div style="font-size:12px;color:var(--gray);margin-top:4px;">UGX 310,000 revenue</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-card-title">Monthly Income vs Expenses</div>
+          <div class="chart-card-sub">Jan–Apr 2026 (UGX millions)</div>
+          <div style="position:relative;height:240px;">
+            <canvas id="profitChart" role="img" aria-label="Grouped bar chart comparing income and expenses over 4 months">Income vs expenses chart.</canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">Expenses Breakdown</div>
+          <div class="chart-card-sub">April 2026 spending categories</div>
+          <div style="position:relative;height:200px;margin-bottom:14px;">
+            <canvas id="expPieChart" role="img" aria-label="Pie chart showing expense categories">Expense pie chart.</canvas>
+          </div>
+          <table class="exp-table">
+            <thead><tr><th>Category</th><th>Amount</th><th>% Share</th></tr></thead>
+            <tbody>
+              <tr><td><div class="exp-cat"><div class="exp-dot" style="background:#FF7A2F;"></div>Stock Restocking</div></td><td>UGX 950K</td><td>44.8%</td></tr>
+              <tr><td><div class="exp-cat"><div class="exp-dot" style="background:#3B8BEB;"></div>Rent & Utilities</div></td><td>UGX 500K</td><td>23.6%</td></tr>
+              <tr><td><div class="exp-cat"><div class="exp-dot" style="background:#4CC98A;"></div>Transport</div></td><td>UGX 320K</td><td>15.1%</td></tr>
+              <tr><td><div class="exp-cat"><div class="exp-dot" style="background:#F7C948;"></div>Packaging</div></td><td>UGX 200K</td><td>9.4%</td></tr>
+              <tr><td><div class="exp-cat"><div class="exp-dot" style="background:#A78BFA;"></div>Other</div></td><td>UGX 150K</td><td>7.1%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ORDERS ═══════════ -->
+    <div class="section" id="sec-orders">
+      <div class="section-header">
+        <div class="section-title">Customer <span>Orders</span></div>
+        <div style="font-size:13px;color:var(--gray);">Today · 38 orders</div>
+      </div>
+      <div class="orders-grid">
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0238</div><span class="order-status status-done">Completed</span></div><div class="order-items">🖊 Stationery Bundle</div><div class="order-meta">Notebook × 2, Pens × 5, Ruler × 1</div><div class="order-footer"><div class="order-amount">UGX 18,500</div><div class="order-time">11:42 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0237</div><span class="order-status status-done">Completed</span></div><div class="order-items">🧃 Fresh Juice × 2</div><div class="order-meta">Mango + Passion Fruit, large cups</div><div class="order-footer"><div class="order-amount">UGX 6,000</div><div class="order-time">11:29 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0236</div><span class="order-status status-pending">Pending</span></div><div class="order-items">🖨 Printing — 40 pages</div><div class="order-meta">A4, double-sided, colour print</div><div class="order-footer"><div class="order-amount">UGX 12,000</div><div class="order-time">11:10 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0235</div><span class="order-status status-new">Custom</span></div><div class="order-items">🎁 Gift Bag — Large</div><div class="order-meta">Custom wrapping + ribbon, blue theme</div><div class="order-footer"><div class="order-amount">UGX 25,000</div><div class="order-time">10:55 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0234</div><span class="order-status status-done">Completed</span></div><div class="order-items">🧊 Ice Pops × 5</div><div class="order-meta">Mango × 2, Strawberry × 2, Orange × 1</div><div class="order-footer"><div class="order-amount">UGX 5,000</div><div class="order-time">10:38 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0233</div><span class="order-status status-done">Completed</span></div><div class="order-items">🥤 Smoothie + Water</div><div class="order-meta">Banana smoothie + 2 bottled water</div><div class="order-footer"><div class="order-amount">UGX 8,500</div><div class="order-time">10:15 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0232</div><span class="order-status status-done">Completed</span></div><div class="order-items">🍬 Sweets Assortment</div><div class="order-meta">Mixed packs × 3, Lollipops × 6</div><div class="order-footer"><div class="order-amount">UGX 7,200</div><div class="order-time">09:50 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0231</div><span class="order-status status-pending">Pending</span></div><div class="order-items">🩴 Slippers + Bottles</div><div class="order-meta">Size 39 slippers + 2 reusable bottles</div><div class="order-footer"><div class="order-amount">UGX 34,000</div><div class="order-time">09:30 AM</div></div></div>
+        <div class="order-card"><div class="order-top"><div class="order-id">#ORD-0230</div><span class="order-status status-done">Completed</span></div><div class="order-items">📝 Chalk + Notebooks</div><div class="order-meta">Chalk × 2 boxes, Notebooks A4 × 4</div><div class="order-footer"><div class="order-amount">UGX 22,000</div><div class="order-time">09:05 AM</div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ BEST SELLERS ═══════════ -->
+    <div class="section" id="sec-bestsellers">
+      <div class="section-header"><div class="section-title">Best <span>Selling Products</span></div></div>
+      <div class="two-col" style="margin-bottom:22px;">
+        <div class="chart-card">
+          <div class="chart-card-title">Top 6 Products — This Month</div>
+          <div class="chart-card-sub">By units sold, April 2026</div>
+          <div style="position:relative;height:260px;">
+            <canvas id="bsChart" role="img" aria-label="Horizontal bar chart of best selling products">Best sellers chart.</canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">Revenue Contribution</div>
+          <div class="chart-card-sub">% of total monthly revenue</div>
+          <div style="position:relative;height:260px;">
+            <canvas id="bsRevChart" role="img" aria-label="Polar area chart of product revenue contribution">Revenue contribution chart.</canvas>
+          </div>
+        </div>
+      </div>
+      <div class="bestseller-list">
+        <div class="bs-item" style="animation-delay:0.05s;"><div class="bs-rank gold">1</div><div style="font-size:24px;">✏️</div><div class="bs-info"><div class="bs-name">Notebooks & Pens</div><div class="bs-cat">Stationery</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:100%;background:#3B8BEB;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">840</div><div class="bs-sales-label">units/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.1s;"><div class="bs-rank gold">2</div><div style="font-size:24px;">🧃</div><div class="bs-info"><div class="bs-name">Fresh Juice</div><div class="bs-cat">Beverages</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:82%;background:#4CC98A;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">690</div><div class="bs-sales-label">cups/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.15s;"><div class="bs-rank silver">3</div><div style="font-size:24px;">🧊</div><div class="bs-info"><div class="bs-name">Ice Pops (Mango)</div><div class="bs-cat">Frozen Treats</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:74%;background:#FF7A2F;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">620</div><div class="bs-sales-label">pops/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.2s;"><div class="bs-rank silver">4</div><div style="font-size:24px;">💧</div><div class="bs-info"><div class="bs-name">Bottled Water</div><div class="bs-cat">Beverages</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:68%;background:#6AAAF5;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">570</div><div class="bs-sales-label">bottles/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.25s;"><div class="bs-rank bronze">5</div><div style="font-size:24px;">🍬</div><div class="bs-info"><div class="bs-name">Mixed Sweets</div><div class="bs-cat">Confections</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:55%;background:#F7C948;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">460</div><div class="bs-sales-label">packs/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.3s;"><div class="bs-rank bronze">6</div><div style="font-size:24px;">🖨️</div><div class="bs-info"><div class="bs-name">Printing Services</div><div class="bs-cat">Services</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:46%;background:#A78BFA;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">385</div><div class="bs-sales-label">jobs/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.35s;"><div class="bs-rank other">7</div><div style="font-size:24px;">🎁</div><div class="bs-info"><div class="bs-name">Gift Bags</div><div class="bs-cat">Gifts & Accessories</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:35%;background:#E85D8A;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">295</div><div class="bs-sales-label">bags/month</div></div></div>
+        <div class="bs-item" style="animation-delay:0.4s;"><div class="bs-rank other">8</div><div style="font-size:24px;">🥤</div><div class="bs-info"><div class="bs-name">Smoothies</div><div class="bs-cat">Beverages</div><div class="bs-bar-wrap"><div class="bs-bar" style="width:28%;background:#34D399;"></div></div></div><div class="bs-sales"><div class="bs-sales-num">235</div><div class="bs-sales-label">cups/month</div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ TRENDS ═══════════ -->
+    <div class="section" id="sec-trends">
+      <div class="section-header"><div class="section-title">Sales <span>Trends</span></div></div>
+      <div class="chart-card" style="margin-bottom:22px;">
+        <div class="chart-card-title">📈 4-Month Revenue Trend (Jan–Apr 2026)</div>
+        <div class="chart-card-sub">Total monthly revenue — UGX thousands</div>
+        <div style="position:relative;height:300px;">
+          <canvas id="trendLine" role="img" aria-label="Multi-line chart showing revenue trends for 4 months">Revenue trend chart.</canvas>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-card-title">📊 Weekly Sales by Category</div>
+          <div class="chart-card-sub">Stacked view — this week</div>
+          <div style="position:relative;height:260px;">
+            <canvas id="trendStacked" role="img" aria-label="Stacked bar chart by category for this week">Stacked chart.</canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">🌡 Sales Heatmap by Day & Category</div>
+          <div class="chart-card-sub">Bubble chart — size = revenue</div>
+          <div style="position:relative;height:260px;">
+            <canvas id="trendBubble" role="img" aria-label="Bubble chart showing sales intensity by day and category">Bubble chart.</canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── DATE ──
+const d = new Date();
+document.getElementById('todayDate').textContent = d.toLocaleDateString('en-UG',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// ── SIDEBAR ──
+function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+// ── NAVIGATION ──
+const pageTitles = {
+  home: ['Good morning! ☀️','Here\'s what\'s happening at your shop today'],
+  sales: ['Sales Reports 📈','Track your daily, weekly and monthly revenue'],
+  inventory: ['Inventory Management 📦','Keep your stock levels healthy'],
+  profit: ['Profit & Expenses 💰','Your financial summary and spending'],
+  orders: ['Customer Orders 🛒','Today\'s orders and transaction history'],
+  bestsellers: ['Best Sellers ⭐','Your top performing products this month'],
+  trends: ['Sales Trends 📊','Charts and graphs for business insights'],
+};
+function navigate(page, el){
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+page).classList.add('active');
+  const [title, sub] = pageTitles[page];
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSub').textContent = sub;
+  closeSidebar();
+  if(page==='sales') initSalesCharts();
+  if(page==='profit') initProfitCharts();
+  if(page==='bestsellers') initBSCharts();
+  if(page==='trends') initTrendCharts();
+}
+
+// ── SALES PERIOD SWITCH ──
+const salesData = {
+  daily:   { labels:['8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm'], data:[12,24,38,45,52,48,41,36,28,18], v1:'UGX 247K', v2:'38', v3:'142', v4:'UGX 6,513', t1:'↑ 14%', t2:'↑ 5', t3:'↑ 3%', t4:'↑ 8%', sub:'Revenue per hour today (UGX thousands)', lab1:'Revenue Today', lab2:'Orders Today', lab3:'Items Sold Today', lab4:'Avg Sale Value' },
+  weekly:  { labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], data:[180,210,195,230,215,260,247], v1:'UGX 1.54M', v2:'231', v3:'890', v4:'UGX 6,667', t1:'↑ 18%', t2:'↑ 12%', t3:'↑ 7%', t4:'↑ 4%', sub:'Revenue per day this week (UGX thousands)', lab1:'Week Revenue', lab2:'Week Orders', lab3:'Items Sold', lab4:'Avg Sale Value' },
+  monthly: { labels:['Wk 1','Wk 2','Wk 3','Wk 4'], data:[1200,1450,1680,1510], v1:'UGX 5.84M', v2:'842', v3:'3,240', v4:'UGX 6,935', t1:'↑ 23%', t2:'↑ 15%', t3:'↑ 11%', t4:'↑ 5%', sub:'Revenue per week this month (UGX thousands)', lab1:'Month Revenue', lab2:'Month Orders', lab3:'Items Sold', lab4:'Avg Sale Value' },
+};
+let salesBarChartInst = null, salesCatInst = null, salesHourInst = null;
+let salesInitDone = false;
+function switchPeriod(p, el){
+  document.querySelectorAll('#sec-sales .pill').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const d = salesData[p];
+  document.getElementById('sr-val1').textContent = d.v1;
+  document.getElementById('sr-val2').textContent = d.v2;
+  document.getElementById('sr-val3').textContent = d.v3;
+  document.getElementById('sr-val4').textContent = d.v4;
+  document.getElementById('sr-trend1').textContent = d.t1;
+  document.getElementById('sr-trend2').textContent = d.t2;
+  document.getElementById('sr-trend3').textContent = d.t3;
+  document.getElementById('sr-trend4').textContent = d.t4;
+  document.getElementById('sr-lab1').textContent = d.lab1;
+  document.getElementById('sr-lab2').textContent = d.lab2;
+  document.getElementById('sr-lab3').textContent = d.lab3;
+  document.getElementById('sr-lab4').textContent = d.lab4;
+  document.getElementById('salesChartSub').textContent = d.sub;
+  if(salesBarChartInst){ salesBarChartInst.data.labels = d.labels; salesBarChartInst.data.datasets[0].data = d.data; salesBarChartInst.update(); }
+}
+
+function initSalesCharts(){
+  if(salesInitDone) return; salesInitDone = true;
+  const d = salesData.daily;
+  salesBarChartInst = new Chart(document.getElementById('salesBarChart'),{
+    type:'bar',
+    data:{ labels:d.labels, datasets:[{ label:'Revenue', data:d.data, backgroundColor:'#3B8BEB', borderRadius:8, borderSkipped:false, hoverBackgroundColor:'#FF7A2F' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>'UGX '+c.parsed.y+'K'}} }, scales:{ x:{grid:{display:false}, ticks:{font:{size:12}}}, y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{callback:v=>v+'K', font:{size:11}}} } }
+  });
+  salesCatInst = new Chart(document.getElementById('salesCatChart'),{
+    type:'bar', indexAxis:'y',
+    data:{ labels:['Stationery','Beverages','Printing','Sweets','Gift Bags','Slippers','Other'], datasets:[{ label:'Revenue (K)', data:[84,54,39,30,22,18,12], backgroundColor:['#3B8BEB','#4CC98A','#6AAAF5','#F7C948','#A78BFA','#FF7A2F','#94A3B8'], borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'K',font:{size:11}}}, y:{grid:{display:false},ticks:{font:{size:12}}} } }
+  });
+  new Chart(document.getElementById('salesHourChart'),{
+    type:'radar',
+    data:{ labels:['8am','10am','12pm','2pm','4pm','6pm'], datasets:[{ label:'Sales Activity', data:[20,55,85,70,50,25], backgroundColor:'rgba(76,201,138,0.2)', borderColor:'#4CC98A', borderWidth:2, pointBackgroundColor:'#4CC98A', pointRadius:4 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ r:{beginAtZero:true, grid:{color:'rgba(0,0,0,0.08)'}, ticks:{display:false}, pointLabels:{font:{size:12}}} } }
+  });
+}
+
+// ── HOME CHARTS ──
+window.addEventListener('load',()=>{
+  new Chart(document.getElementById('homeDonut'),{
+    type:'doughnut',
+    data:{ labels:['Stationery','Beverages','Printing','Sweets','Gifts','Other'], datasets:[{ data:[34,22,16,12,8,8], backgroundColor:['#3B8BEB','#FF7A2F','#4CC98A','#F7C948','#A78BFA','#94A3B8'], borderWidth:3, borderColor:'#fff', hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+'%'}} } }
+  });
+  new Chart(document.getElementById('homeHourly'),{
+    type:'line',
+    data:{ labels:['7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm','6pm'], datasets:[{ label:'Sales (UGX K)', data:[5,12,28,38,45,52,48,41,36,28,22,10], borderColor:'#3B8BEB', backgroundColor:'rgba(59,139,235,0.12)', fill:true, tension:0.45, pointRadius:4, pointBackgroundColor:'#3B8BEB', borderWidth:2.5 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>'UGX '+c.parsed.y+'K'}}}, scales:{ x:{grid:{display:false},ticks:{font:{size:11}}}, y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'K',font:{size:11}}} } }
+  });
+});
+
+// ── PROFIT CHARTS ──
+let profitDone = false;
+function initProfitCharts(){
+  if(profitDone) return; profitDone = true;
+  new Chart(document.getElementById('profitChart'),{
+    type:'bar',
+    data:{ labels:['Jan','Feb','Mar','Apr'], datasets:[ { label:'Income', data:[4.2,4.8,4.9,5.84], backgroundColor:'#4CC98A', borderRadius:6 }, { label:'Expenses', data:[1.8,1.9,2.0,2.12], backgroundColor:'#FF7A2F', borderRadius:6 } ] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{usePointStyle:true,font:{size:12}}}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'M',font:{size:11}}} } }
+  });
+  new Chart(document.getElementById('expPieChart'),{
+    type:'pie',
+    data:{ labels:['Restocking','Rent & Utilities','Transport','Packaging','Other'], datasets:[{ data:[950,500,320,200,150], backgroundColor:['#FF7A2F','#3B8BEB','#4CC98A','#F7C948','#A78BFA'], borderWidth:3, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} }
+  });
+}
+
+// ── BEST SELLERS CHARTS ──
+let bsDone = false;
+function initBSCharts(){
+  if(bsDone) return; bsDone = true;
+  new Chart(document.getElementById('bsChart'),{
+    type:'bar', indexAxis:'y',
+    data:{ labels:['Notebooks/Pens','Fresh Juice','Ice Pops','Bottled Water','Sweets','Printing','Gift Bags','Smoothies'], datasets:[{ label:'Units Sold', data:[840,690,620,570,460,385,295,235], backgroundColor:['#3B8BEB','#4CC98A','#FF7A2F','#6AAAF5','#F7C948','#A78BFA','#E85D8A','#34D399'], borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:'rgba(0,0,0,0.05)'}}, y:{grid:{display:false},ticks:{font:{size:12}}} } }
+  });
+  new Chart(document.getElementById('bsRevChart'),{
+    type:'polarArea',
+    data:{ labels:['Stationery','Juice','Ice Pops','Water','Sweets','Printing'], datasets:[{ data:[34,22,16,12,8,8], backgroundColor:['rgba(59,139,235,0.75)','rgba(76,201,138,0.75)','rgba(255,122,47,0.75)','rgba(106,170,245,0.75)','rgba(247,201,72,0.75)','rgba(167,139,250,0.75)'] }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{font:{size:12},usePointStyle:true}}} }
+  });
+}
+
+// ── TRENDS CHARTS ──
+let trendDone = false;
+function initTrendCharts(){
+  if(trendDone) return; trendDone = true;
+  new Chart(document.getElementById('trendLine'),{
+    type:'line',
+    data:{ labels:['Jan','Feb','Mar','Apr'],
+      datasets:[
+        { label:'Stationery', data:[1400,1600,1750,1980], borderColor:'#3B8BEB', backgroundColor:'rgba(59,139,235,0.08)', fill:true, tension:0.4, pointRadius:5, borderWidth:2.5 },
+        { label:'Beverages', data:[900,1050,1100,1290], borderColor:'#4CC98A', backgroundColor:'rgba(76,201,138,0.08)', fill:true, tension:0.4, pointRadius:5, borderWidth:2.5 },
+        { label:'Ice Pops', data:[650,820,900,940], borderColor:'#FF7A2F', backgroundColor:'rgba(255,122,47,0.06)', fill:true, tension:0.4, pointRadius:5, borderWidth:2.5 },
+        { label:'Sweets', data:[500,580,640,730], borderColor:'#F7C948', backgroundColor:'rgba(247,201,72,0.06)', fill:true, tension:0.4, pointRadius:5, borderWidth:2.5 },
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{usePointStyle:true,font:{size:12}}}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'K',font:{size:11}}} } }
+  });
+  new Chart(document.getElementById('trendStacked'),{
+    type:'bar',
+    data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[
+        { label:'Stationery', data:[50,60,55,70,62,75,84], backgroundColor:'#3B8BEB', borderRadius:4 },
+        { label:'Beverages', data:[30,38,32,42,38,50,54], backgroundColor:'#4CC98A', borderRadius:4 },
+        { label:'Printing', data:[20,22,25,28,26,35,39], backgroundColor:'#6AAAF5', borderRadius:4 },
+        { label:'Sweets', data:[18,20,17,22,19,25,30], backgroundColor:'#F7C948', borderRadius:4 },
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{usePointStyle:true,font:{size:11}}}}, scales:{ x:{grid:{display:false}, stacked:true}, y:{stacked:true, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{callback:v=>v+'K',font:{size:11}}} } }
+  });
+  new Chart(document.getElementById('trendBubble'),{
+    type:'bubble',
+    data:{ datasets:[
+      { label:'Stationery', data:[{x:1,y:4,r:18},{x:2,y:4,r:20},{x:3,y:4,r:16},{x:4,y:4,r:22},{x:5,y:4,r:19},{x:6,y:4,r:24},{x:7,y:4,r:26}], backgroundColor:'rgba(59,139,235,0.7)' },
+      { label:'Ice Pops', data:[{x:1,y:3,r:12},{x:2,y:3,r:14},{x:3,y:3,r:11},{x:4,y:3,r:15},{x:5,y:3,r:13},{x:6,y:3,r:18},{x:7,y:3,r:20}], backgroundColor:'rgba(255,122,47,0.7)' },
+      { label:'Juice', data:[{x:1,y:2,r:10},{x:2,y:2,r:13},{x:3,y:2,r:11},{x:4,y:2,r:16},{x:5,y:2,r:14},{x:6,y:2,r:18},{x:7,y:2,r:17}], backgroundColor:'rgba(76,201,138,0.7)' },
+      { label:'Sweets', data:[{x:1,y:1,r:9},{x:2,y:1,r:10},{x:3,y:1,r:8},{x:4,y:1,r:11},{x:5,y:1,r:10},{x:6,y:1,r:13},{x:7,y:1,r:14}], backgroundColor:'rgba(247,201,72,0.85)' },
+    ] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{font:{size:11},usePointStyle:true}}}, scales:{ x:{grid:{color:'rgba(0,0,0,0.05)'},title:{display:true,text:'Day of Week (1=Mon)',font:{size:11}},ticks:{stepSize:1,callback:v=>['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'][v]||v}}, y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{display:false},min:0,max:5} } }
+  });
+}
+</script>
+</body>
+</html>
